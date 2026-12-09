@@ -47,14 +47,14 @@ public final class Rational implements Comparable<Rational> {
 		a = Math.abs(a);
 		b = Math.abs(b);
 
-		for(Long i=Math.min(a, b); i<a*b; i++) {
-			if (a%i==0 && b%i == 0) {
+		for(Long i=Math.max(a, b) / 2; i>0L; i--) {
+			if (a%i == 0 && b%i == 0) {
 				gcdOut = i;
 				break;
 			}
 		}
 		
-		if(gcdOut == -1) gcdOut = a*b;
+		if(gcdOut == -1) gcdOut = 1;
 		
 		return gcdOut;
 	}
@@ -72,13 +72,16 @@ public final class Rational implements Comparable<Rational> {
 		this((long)m, (long)n); // let the private constructor handle all the work.
 	}
 
-	// Internal constructor so that intermediate computatiosn can get bigger than
+	// Internal constructor so that intermediate computations can get bigger than
 	// the size of an int.
 	private Rational (long m, long n) {
-		// TODO: Error checks and canonicalization (n cannot be negative and m,n must be in lowest terms)
-		// Leave these last lines in place:
-		num = Math.toIntExact(m); // will throw ArithmeticException if out of range
-		den = Math.toIntExact(n);
+		if (n==0) throw new ArithmeticException("Denominator cannot be zero of a rational number");
+		if (m%2==0 && (int)n == Integer.MIN_VALUE) throw new ArithmeticException("Cannot create fraction with given values!");
+		
+		// TODO Simplify fraction, if that's required
+		
+		this.num = Math.toIntExact(m); // will throw ArithmeticException if out of range
+		this.den = Math.toIntExact(n);
 	}
 
 	public static final Rational ZERO = new Rational(0,1);
@@ -102,6 +105,16 @@ public final class Rational implements Comparable<Rational> {
 	 * @exception ArithmeticException if the rational number cannot be represented.
 	 */
 	public static Rational fromString(String s) {
+		String[] input = s.split("/");
+		try {
+			Long numIn = Long.parseLong(input[0]);
+			Long denIn = Long.parseLong(input[1]);
+			
+			Rational frac = new Rational(numIn, denIn);
+			return frac;
+		} catch (Exception err) {
+			System.err.println(err.getClass());
+		}
 		return null;
 	}
 
