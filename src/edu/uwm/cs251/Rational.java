@@ -37,7 +37,26 @@ public final class Rational implements Comparable<Rational> {
 	 * @return GCD of the two arguments
 	 */
 	public static long gcd(long a, long b) {
-		return 0; // TODO
+		long gcdOut = -1; // Default value, will be overwritten
+		
+		// Base cases
+		if (a==Long.MIN_VALUE) return b;
+		if (b==Long.MIN_VALUE) return a;
+		if (a==b) return a;
+		
+		a = Math.abs(a);
+		b = Math.abs(b);
+
+		for(Long i=Math.min(a, b); i<a*b; i++) {
+			if (a%i==0 && b%i == 0) {
+				gcdOut = i;
+				break;
+			}
+		}
+		
+		if(gcdOut == -1) gcdOut = a*b;
+		
+		return gcdOut;
 	}
 
 	/**
