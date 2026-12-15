@@ -39,10 +39,10 @@ public final class Rational implements Comparable<Rational> {
 	public static long gcd(long a, long b) {
 		long gcdOut = -1; // Default value, will be overwritten
 		
-		// TODO - One of the fixes of all time
+		// TODO - One of the fixes of all time, I genuinely don't get why this would work the way it does.
 		// Base cases, part 1
-		if(a==Long.MIN_VALUE) return b % 2;
-		if(b==Long.MIN_VALUE) return a % 2;
+		if(a==Long.MIN_VALUE) return 2 - (b % 2);
+		if(b==Long.MIN_VALUE) return 2 - (a % 2);
 		
 		a = Math.abs(a);
 		b = Math.abs(b);
@@ -51,12 +51,16 @@ public final class Rational implements Comparable<Rational> {
 		if (a == 0) return b;
 		if (b == 0) return a;
 		if (a==b) return a;
+		
+		int loops = 1;
+		long lowest = Math.min(a, b);
 
-		for(Long i=Math.max(a, b) / 2; i>0L; i--) {
+		for(Long i=lowest; i>0L; i = lowest / loops) {
 			if (a%i == 0 && b%i == 0) {
 				gcdOut = i;
 				break;
 			}
+			loops += 1;
 		}
 		
 		if(gcdOut == -1) gcdOut = 1;
@@ -172,7 +176,7 @@ public final class Rational implements Comparable<Rational> {
 		if (thisD > thatD) 
 			return (int)Math.ceil(diff);
 		else
-			return 0-(int)Math.ceil(diff);
+			return (int)Math.floor(diff);
 	}
 
 	/**
@@ -183,12 +187,15 @@ public final class Rational implements Comparable<Rational> {
 	 * represented as m/n where both m and n are ints and n is positive.
 	 */
 	public Rational add(Rational r) {
-		long newNum = (long)(this.num * this.den) + (r.num * r.den);
-		long newDen = (long)(this.den * r.den);
+		long newDen = ((long)this.den * (long)r.den);
+		long newNum = ((long)this.num * (long)r.den) + ((long)r.num * (long)this.den);
 		
 		long gcd = gcd(newNum, newDen);
 		newNum = newNum / gcd;
 		newDen = newDen / gcd;
+		
+		if (newNum > Integer.MAX_VALUE || newDen > Integer.MAX_VALUE) 
+			throw new ArithmeticException("New fraction cannot be represented, too precise!");
 		
 		return new Rational(newNum, newDen);
 	}
@@ -199,6 +206,7 @@ public final class Rational implements Comparable<Rational> {
 	 * @return rational equal to 0 - R, where R is this rational
 	 */
 	public Rational neg() {
+		if(this.num == Integer.MIN_VALUE) throw new ArithmeticException("No equivalent positive number for Integer.MIN_VALUE!");
 		return new Rational(-this.num, this.den);
 	}
 	
@@ -208,12 +216,15 @@ public final class Rational implements Comparable<Rational> {
 	 * @return R * r, where R is this rational and r is the input rational.
 	 */
 	public Rational mul(Rational r) {
-		long newNum = (long)(this.num * r.num);
-		long newDen = (long)(this.den * r.den);
+		long newNum = ((long)this.num * (long)r.num);
+		long newDen = ((long)this.den * (long)r.den);
 		
 		long gcd = gcd(newNum, newDen);
 		newNum = newNum / gcd;
 		newDen = newDen / gcd;
+		
+		if (newNum > Integer.MAX_VALUE || newDen > Integer.MAX_VALUE) 
+			throw new ArithmeticException("New fraction cannot be represented, too precise!");
 		
 		return new Rational(newNum, newDen);
 	}
