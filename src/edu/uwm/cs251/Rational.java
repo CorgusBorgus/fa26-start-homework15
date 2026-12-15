@@ -40,8 +40,8 @@ public final class Rational implements Comparable<Rational> {
 		long gcdOut = -1; // Default value, will be overwritten
 		
 		// Base cases
-		if (a==Long.MIN_VALUE) return b;
-		if (b==Long.MIN_VALUE) return a;
+		if (a==Long.MIN_VALUE || a == 0) return b;
+		if (b==Long.MIN_VALUE || b == 0) return a;
 		if (a==b) return a;
 		
 		a = Math.abs(a);
@@ -76,12 +76,23 @@ public final class Rational implements Comparable<Rational> {
 	// the size of an int.
 	private Rational (long m, long n) {
 		if (n==0) throw new ArithmeticException("Denominator cannot be zero of a rational number");
-		if (m%2==0 && (int)n == Integer.MIN_VALUE) throw new ArithmeticException("Cannot create fraction with given values!");
+		if (m%2==1 && (int)n == Integer.MIN_VALUE) throw new ArithmeticException("Cannot create fraction with given values!");
 		
-		// TODO Simplify fraction, if that's required
+		if(n < 0) {
+			n = -n;
+			m = -m;
+		}
+		
+		long gcd = gcd(m, n);
+		
+		n = n / gcd;
+		m = m / gcd;
 		
 		this.num = Math.toIntExact(m); // will throw ArithmeticException if out of range
-		this.den = Math.toIntExact(n);
+		if (this.num == 0) 
+			this.den = 1;
+		else 
+			this.den = Math.toIntExact(n);
 	}
 
 	public static final Rational ZERO = new Rational(0,1);
@@ -104,18 +115,16 @@ public final class Rational implements Comparable<Rational> {
 	 * @return rational described by the string
 	 * @exception ArithmeticException if the rational number cannot be represented.
 	 */
-	public static Rational fromString(String s) {
+	public static Rational fromString(String s) throws NumberFormatException, ArithmeticException {
 		String[] input = s.split("/");
-		try {
-			Long numIn = Long.parseLong(input[0]);
-			Long denIn = Long.parseLong(input[1]);
-			
-			Rational frac = new Rational(numIn, denIn);
-			return frac;
-		} catch (Exception err) {
-			System.err.println(err.getClass());
-		}
-		return null;
+		if(input.length < 2) throw new IllegalArgumentException("Input must contain '/'!");
+		Long numIn = Long.parseLong(input[0]);
+		Long denIn = Long.parseLong(input[1]);
+		
+		if (denIn == 0) throw new ArithmeticException("Denominator cannot be 0!");
+		
+		Rational frac = new Rational(numIn, denIn);
+		return frac;
 	}
 
 	/**
@@ -123,7 +132,7 @@ public final class Rational implements Comparable<Rational> {
 	 * @return the closest double approximation
 	 */
 	public double asDouble() {
-		return num / den; // This seems way too simple?
+		return (double)num / (double)den; // This seems way too simple?
 	}
 
 	@Override
