@@ -39,13 +39,18 @@ public final class Rational implements Comparable<Rational> {
 	public static long gcd(long a, long b) {
 		long gcdOut = -1; // Default value, will be overwritten
 		
-		// Base cases
-		if (a==Long.MIN_VALUE || a == 0) return b;
-		if (b==Long.MIN_VALUE || b == 0) return a;
-		if (a==b) return a;
+		// TODO - One of the fixes of all time
+		// Base cases, part 1
+		if(a==Long.MIN_VALUE) return b % 2;
+		if(b==Long.MIN_VALUE) return a % 2;
 		
 		a = Math.abs(a);
 		b = Math.abs(b);
+		
+		// Base cases, part 2
+		if (a == 0) return b;
+		if (b == 0) return a;
+		if (a==b) return a;
 
 		for(Long i=Math.max(a, b) / 2; i>0L; i--) {
 			if (a%i == 0 && b%i == 0) {
@@ -96,9 +101,9 @@ public final class Rational implements Comparable<Rational> {
 	}
 
 	public static final Rational ZERO = new Rational(0,1);
-	public static final Rational ONE = null; // TODO
-	public static final Rational TWO = null; // TODO
-	public static final Rational HALF = null; // TODO;	
+	public static final Rational ONE = new Rational(1,1);
+	public static final Rational TWO = new Rational(2,1);
+	public static final Rational HALF = new Rational(1,2);
 
 	@Override
 	public String toString() {
