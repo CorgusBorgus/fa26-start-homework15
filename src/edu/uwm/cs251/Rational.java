@@ -123,13 +123,20 @@ public final class Rational implements Comparable<Rational> {
 	 * @return the closest double approximation
 	 */
 	public double asDouble() {
-		return 0.0; // TODO
+		return num / den; // This seems way too simple?
 	}
 
 	@Override
 	public boolean equals(Object x) {
-		// TODO
-		return false;
+		// Different types
+		if(!(x instanceof Rational)) return false;
+		
+		// Numerator and Denominator aren't equal
+		if(((Rational)x).num != this.num) return false;
+		if(((Rational)x).den != this.den) return false;
+		
+		// They must be equal then
+		return true;
 	}
 
 	@Override
