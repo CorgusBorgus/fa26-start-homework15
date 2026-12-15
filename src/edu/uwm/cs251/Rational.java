@@ -39,7 +39,7 @@ public final class Rational implements Comparable<Rational> {
 	public static long gcd(long a, long b) {
 		long gcdOut = -1; // Default value, will be overwritten
 		
-		// TODO - One of the fixes of all time, I genuinely don't get why this would work the way it does.
+		// FIXME - One of the fixes of all time, I genuinely don't get why this would work the way it does.
 		// Base cases, part 1
 		if(a==Long.MIN_VALUE) return 2 - (b % 2);
 		if(b==Long.MIN_VALUE) return 2 - (a % 2);
