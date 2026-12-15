@@ -160,7 +160,19 @@ public final class Rational implements Comparable<Rational> {
 
 	@Override
 	public int compareTo(Rational r) {
-		return 0; // TODO
+		if (this.equals(r)) return 0;
+		
+		// I don't know how to interpret this function so like... sure?
+		
+		double thisD = this.asDouble();
+		double thatD = r.asDouble();
+		
+		double diff = thisD - thatD;
+		
+		if (thisD > thatD) 
+			return (int)Math.ceil(diff);
+		else
+			return 0-(int)Math.ceil(diff);
 	}
 
 	/**
@@ -171,21 +183,51 @@ public final class Rational implements Comparable<Rational> {
 	 * represented as m/n where both m and n are ints and n is positive.
 	 */
 	public Rational add(Rational r) {
-		return null; // TODO
+		long newNum = (long)(this.num * this.den) + (r.num * r.den);
+		long newDen = (long)(this.den * r.den);
+		
+		long gcd = gcd(newNum, newDen);
+		newNum = newNum / gcd;
+		newDen = newDen / gcd;
+		
+		return new Rational(newNum, newDen);
 	}
 	
-	/** TODO: Write this documentation comment */
+	/** 
+	 * Reverses the sign of this rational, returning a negative
+	 * rational if positive and a positive rational if negative
+	 * @return rational equal to 0 - R, where R is this rational
+	 */
 	public Rational neg() {
-		return null; // TODO
+		return new Rational(-this.num, this.den);
 	}
 	
-	/** TODO: Write this documentation comment */
+	/**
+	 * Multiplies this rational with the given rational
+	 * @param r The rational to multiply by
+	 * @return R * r, where R is this rational and r is the input rational.
+	 */
 	public Rational mul(Rational r) {
-		return null; // TODO
+		long newNum = (long)(this.num * r.num);
+		long newDen = (long)(this.den * r.den);
+		
+		long gcd = gcd(newNum, newDen);
+		newNum = newNum / gcd;
+		newDen = newDen / gcd;
+		
+		return new Rational(newNum, newDen);
 	}
 	
-	/** TODO: Write this documentation comment */
+	/**
+	 * Takes the multiplicative inverse of this rational.
+	 * For example, for a rational r = 2/3, <code>r.inv()</code>
+	 * would return a rational equal to 3/2
+	 * @return Multiplicative inverse of this rational
+	 * @exception ArithmeticException if the numerator is 0
+	 */
 	public Rational inv() {
-		return null; // TODO
+		if (this.num == 0) throw new ArithmeticException("New rational would have a denominator of 0!");
+		
+		return new Rational(this.den, this.num);
 	}
 }
