@@ -39,31 +39,35 @@ public final class Rational implements Comparable<Rational> {
 	public static long gcd(long a, long b) {
 		long gcdOut = -1; // Default value, will be overwritten
 		
-		// FIXME - One of the fixes of all time, I genuinely don't get why this would work the way it does.
-		// Base cases, part 1
-		if(a==Long.MIN_VALUE) return 2 - (b % 2);
-		if(b==Long.MIN_VALUE) return 2 - (a % 2);
-		
-		a = Math.abs(a);
-		b = Math.abs(b);
-		
-		// Base cases, part 2
-		if (a == 0) return b;
-		if (b == 0) return a;
-		if (a==b) return a;
+		// Base cases
+		if (a == 0) return Math.abs(b);
+		if (b == 0) return Math.abs(a);
+		if (a == b) {
+			if (a == Long.MIN_VALUE)
+				return a;
+			else
+				return Math.abs(a);
+		}
 		
 		int loops = 1;
-		long lowest = Math.min(a, b);
+		
+		// To make things fast
+		long lowest;
+		
+		if(a == Long.MIN_VALUE) lowest = b;
+		else if(b == Long.MIN_VALUE) lowest = a;
+		else lowest = Math.min(Math.abs(a), Math.abs(b));
 
 		for(Long i=lowest; i>0L; i = lowest / loops) {
 			if (a%i == 0 && b%i == 0) {
-				gcdOut = i;
+				gcdOut = Math.abs(i);
 				break;
 			}
 			loops += 1;
 		}
 		
 		if(gcdOut == -1) gcdOut = 1;
+		if(gcdOut < 1) gcdOut *= -1;
 		
 		return gcdOut;
 	}
